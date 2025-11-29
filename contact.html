@@ -1,0 +1,76 @@
+!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>試作Wepage用予約機能</title>
+    </head>
+<body>
+
+    <h2>お問い合わせ・ご予約フォーム</h2>
+
+    <form id="myForm">
+        <label for="name">お名前:</label>
+        <input type="text" id="name" name="name" required><br>
+        
+        <label for="email">メールアドレス:</label>
+        <input type="email" id="email" name="email" required><br>
+
+        <label for="reservation_date">予約希望日:</label>
+        <input type="date" id="reservation_date" name="reservation_date" required><br>
+        
+        <label for="reservation_time">予約希望時間:</label>
+        <input type="time" id="reservation_time" name="reservation_time" required><br>
+        
+        <label for="persons">人数:</label>
+        <input type="number" id="persons" name="persons" min="1" name="persons" required><br>
+        <label for="message">その他のメッセージ:</label>
+        <textarea id="message" name="message" required></textarea><br>
+        
+        <input type="text" name="hp_field" style="display:none;" tabindex="-1" autocomplete="off">
+        
+        <button type="submit" id="submitBtn">送信</button>
+        
+        <p id="responseMessage" style="color: red;"></p>
+    </form>
+    
+    <script>
+    document.getElementById('myForm').addEventListener('submit', function(e) {
+        e.preventDefault(); // フォームの標準の送信処理をキャンセル
+
+        const form = e.target;
+        const formData = new FormData(form);
+        const submitBtn = document.getElementById('submitBtn');
+        const responseMessage = document.getElementById('responseMessage');
+
+        // 送信ボタンを無効化
+        submitBtn.disabled = true;
+        responseMessage.textContent = '送信中です...';
+
+        // 🌟 GASのURL（宛先） 🌟
+        const gasUrl = "https://script.google.com/macros/s/AKfycbwQ0nZ-UpUBJdreGRt6MMkr8qo69o-n9K7tu3yFmmecw_VzClIPRpj6tSNvP06As6A_/exec"; 
+        
+        fetch(gasUrl, {
+            method: 'POST',
+            body: formData, 
+            mode: 'no-cors' 
+        })
+        .then(() => {
+            // 通信が成功したら、成功メッセージを表示
+            responseMessage.textContent = '✅ ご予約が正常に送信されました。';
+            responseMessage.style.color = 'green';
+            form.reset(); 
+        })
+        .catch(error => {
+            // 通信自体が失敗した場合
+            responseMessage.textContent = '❌ 通信エラーが発生しました。時間を置いてお試しください。';
+            responseMessage.style.color = 'red';
+            console.error('Fetch error:', error);
+        })
+        .finally(() => {
+            submitBtn.disabled = false; 
+        });
+    });
+    </script>
+    </body>
+</html>
